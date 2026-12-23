@@ -29,18 +29,18 @@ const Edit = props => {
 				<Style attributes={attributes} id={id} />
 
 				<div className={prefix}>
-					<div className="alert">
+					<div className="alertboxblock-alert alert">
 						{icon?.svg ? (
 							<span
-								className="alertIcon"
+								className="alertboxblock-alert__icon alertIcon"
 								dangerouslySetInnerHTML={{ __html: sanitizeIcon(icon.svg) }}
 							/>
 						) : icon?.class ? (
-							<i className={`alertIcon ${icon?.class}`} />
+							<i className={`alertboxblock-alert__icon alertIcon ${icon?.class}`} />
 						) : null}
 
 						<RichText
-							className="alertMessage"
+							className="alertboxblock-alert__message alertMessage"
 							tagName="span"
 							value={message}
 							onChange={(val) => setAttributes({ message: val })}
@@ -57,7 +57,7 @@ const Edit = props => {
 								<svg
 									xmlns="http://www.w3.org/2000/svg"
 									viewBox="0 0 640 640"
-									className="alertClose"
+									className="alertboxblock-alert__close alertClose"
 								>
 									<path d="m320 640c176.8 0 320-143.3 320-320 0-176.8-143.3-320-320-320-176.8 0-320 143.3-320 320 0 176.8 143.3 320 320 320zm-111.3-431.3c11.8-11.7 30.8-11.7 42.4 0.1l68.8 68.7 68.7-68.7c11.8-11.8 30.8-11.8 42.4 0 11.6 11.7 11.8 30.7 0 42.3l-68.8 68.8 68.8 68.7c11.8 11.8 11.8 30.8 0 42.4-11.8 11.6-30.8 11.8-42.4 0l-68.7-68.7-68.8 68.7c-11.7 11.8-30.7 11.8-42.4 0-11.6-11.7-11.7-30.7 0-42.4l68.8-68.7-68.8-68.8c-11.7-11.7-11.7-30.7 0-42.3z" />
 								</svg>

@@ -2,19 +2,19 @@
    Theme Switcher (block toolbar)
 ================================= */
 
-.bpl_theme_picker {
+.alertboxblock-theme-picker {
   display: flex;
   align-items: center;
   gap: 0.2rem;
 
   // theme button
-  &-btn {
+  &__btn {
     position: relative;
     &:hover {
       color: unset !important;
       background: #00000014;
     }
-    &.active {
+    &.is-active {
       background: #146ef5;
       color: #fff;
       &:hover {

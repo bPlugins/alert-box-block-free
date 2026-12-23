@@ -6,21 +6,21 @@ const AlertBox = ({ attributes, alertEl }) => {
 	const { message, icon, isDismiss } = attributes;
 
 	return <div className={prefix}>
-		<div className='alert'>
+		<div className='alertboxblock-alert alert'>
 			{icon?.svg ?
-				<span className='alertIcon' dangerouslySetInnerHTML={{ __html: sanitizeIcon(icon.svg) }} /> : (
+				<span className='alertboxblock-alert__icon alertIcon' dangerouslySetInnerHTML={{ __html: sanitizeIcon(icon.svg) }} /> : (
 					icon?.class ?
-						<i className={`alertIcon ${icon?.class}`} /> :
+						<i className={`alertboxblock-alert__icon alertIcon ${icon?.class}`} /> :
 						null
 				)
 			}
 
-			{message && <span className='alertMessage' dangerouslySetInnerHTML={{ __html: sanitizeMessage(message) }} />}
+			{message && <span className='alertboxblock-alert__message alertMessage' dangerouslySetInnerHTML={{ __html: sanitizeMessage(message) }} />}
 
-			{isDismiss && <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640' className='alertClose' onClick={(e) => {
+			{isDismiss && <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 640' className='alertboxblock-alert__close alertClose' onClick={(e) => {
 				e.preventDefault();
 
-				alertEl.classList.add('transformHidden');
+				alertEl.classList.add('alertboxblock-is-hidden');
 
 				setTimeout(() => {
 					alertEl.style.display = 'none';

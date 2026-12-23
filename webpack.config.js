@@ -45,7 +45,32 @@ const PRO_LOCK_SELECTOR = /\.(labelPro|bplProIdentifier|bPlProBadge)\b|\.bPlNoti
 // page that loads the dashboard CSS. Only these exact, unscoped selectors go;
 // notice styling scoped inside the dashboard stays.
 const HIDE_NOTICES_SELECTOR = /^(\.notice|\.fs-notice|\.fs-has-title|\.fs_notice_board|div\.fs-notice\.(promotion|success|updated))$/;
-const STRIP_SELECTOR = (s) => PRO_LOCK_SELECTOR.test(s) || HIDE_NOTICES_SELECTOR.test(s.trim());
+// wordpress.org: no unused upsell styling. bpl-tools ships the "on sale" inspector line, the
+// Pro Plan badge; the free plugin renders neither. (The header's "Upgrade Pro" icon and
+// "Our Plugins" link are rendered, so their styles stay.)
+// The Pricing page's multi-plan licence switcher is not rendered either. (.fcPlanPro stays: the
+// Feature Comparison page shows the Free and Pro columns.)
+const UPSELL_SELECTOR = /\.onSale\b|\.planBadge\.isPro\b|\.pricingLicense(Switcher|Btn)\b|\.pricingMultiPlanFeatures\b|\.pricingFeatureCheck\b/;
+// wordpress.org: no dead code. Styles the shared bpl-tools stylesheets ship for parts this plugin
+// never renders (no shipped JS or PHP prints these classes, not even as built names): the video
+// modal, loading states, the Blocks manager toggles, the uninstall "Danger Zone", and editor
+// helpers (tab panels, toolbars, item lists, rate-us, flex helpers, custom popovers, the box
+// control's side labels and its gap variant).
+const DEAD_SELECTOR = /\.(bPlDashboardContainer|bPlDashboardButtons|bPlVideoModal\w*|closeModal|bPlDashboardPricingLoading|pricingLoadingSpinner|bPlDashboardFeatureCompareLoading|fcSpinner|bPlDashboardBlocksToast|toggleSwitch|blockRequiredBadge|blocksSearch|activeAllBtn|deActiveAllBtn|noBlocksFound|settingsStatus\w*|dangerZone|isArmed|dangerBadge|settingsCardBody|cleanupLabel|cleanupList|cleanupDot|settingsWarn|settingsToast|settingsConfirmModal|confirm(Backdrop|Content|Icon|Close|Body|Callout|Field|Cancel|Action)|bPlNowEditing|bPlTabPanel|bPlAutoTab|activeTab|bPlToolbar|helpTooltip|bplItemTitle|addItem|itemAction|duplicateItem|removeItem|rateUs|flex[1-6]|bPlCustomPopover(Wrapper|Children)|bPlColorPopover|bPlInspectorInfo|helpItem|bPl-icon-library-iconCategory|bPl-icon-singleCategory|sideLabel)(?![\w-])|\.sides\.gap(?![\w-])|\.bPlAdvertiseCard \.badge(?![\w-])|\.block\.disabled\b/;
+// bpl-tools Button styles for variants this plugin never renders: every bpl-tools Button it bundles
+// uses the default "primary" variant, with no size, "white" or "outline" class. (Core's Button uses
+// is-secondary / is-small, not these classes.)
+const DEAD_BUTTON_SELECTOR = /\.bPlButton[^\s,]*\.(variant-(danger|secondary)|size-(medium|small)|white|outline)(?![\w-])/;
+// Spacing helpers no markup uses (kept: mt5, mt10, mt20, mb5). Update this list if a later version
+// starts using one of them.
+const DEAD_UTILITY_SELECTOR = /^\.(gap(0|3|5|10|15|20|35)|mt(0|3|15|30|35)|mb(0|3|10|15|20|30|35)|ml\d+|mr\d+)$/;
+// Dashboard bundle only: the "More in Pro" gallery modal exists only in the block editor, and the
+// changelog entries use only the "fix" and "update" types.
+const DEAD_IN_DASHBOARD = /\.abbProGallery(Modal|__intro|__footer)(?![\w-])|\.changelog\.(security|improvement|fixing)(?![\w-])/;
+// wordpress.org: no global rules for another product's names. bpl-tools colours every block icon
+// with the shared class svg.bPlBlockIcon; ours has its own class and rule (src/editor.scss).
+const SHARED_ICON_SELECTOR = /svg\.bPlBlockIcon\b/;
+const STRIP_SELECTOR = (s, file = '') => PRO_LOCK_SELECTOR.test(s) || UPSELL_SELECTOR.test(s) || DEAD_SELECTOR.test(s) || DEAD_BUTTON_SELECTOR.test(s) || DEAD_UTILITY_SELECTOR.test(s.trim()) || (file.startsWith('admin-dashboard') && DEAD_IN_DASHBOARD.test(s)) || SHARED_ICON_SELECTOR.test(s) || HIDE_NOTICES_SELECTOR.test(s.trim());
 class StripSelectors {
 	apply(compiler) {
 		const { Compilation, sources } = compiler.webpack;
@@ -57,13 +82,13 @@ class StripSelectors {
 						continue;
 					}
 					const css = assets[name].source().toString();
-					if (!PRO_LOCK_SELECTOR.test(css) && !/notice/.test(css)) {
+					if (!PRO_LOCK_SELECTOR.test(css) && !UPSELL_SELECTOR.test(css) && !DEAD_SELECTOR.test(css) && !DEAD_BUTTON_SELECTOR.test(css) && !/\.(gap|mt|mb|ml|mr)\d/.test(css) && !SHARED_ICON_SELECTOR.test(css) && !/notice/.test(css) && !(name.startsWith('admin-dashboard') && DEAD_IN_DASHBOARD.test(css))) {
 						continue;
 					}
 					const root = postcss.parse(css);
 					let changed = false;
 					root.walkRules((rule) => {
-						const keep = rule.selectors.filter((s) => !STRIP_SELECTOR(s));
+						const keep = rule.selectors.filter((s) => !STRIP_SELECTOR(s, name));
 						changed = changed || keep.length !== rule.selectors.length;
 						if (!keep.length) {
 							rule.remove();
@@ -120,6 +145,10 @@ class ScopeSharedCSS {
 								if (UTILITY_SELECTOR.test(sel)) {
 									return `${scope} ${sel}`;
 								}
+								// The dashboard's colour variables live on its own root, not on :root.
+								if (':root' === sel && name.startsWith('admin-dashboard')) {
+									return '#abbDashboard';
+								}
 								if (sel.startsWith('.dashboardBlocks') || sel.startsWith('.isFeatured')) {
 									return `#abbDashboard ${sel}`;
 								}
@@ -141,6 +170,90 @@ class ScopeSharedCSS {
 					});
 					if (changed) {
 						compilation.updateAsset(name, new sources.RawSource(root.toString()));
+					}
+				}
+			});
+		});
+	}
+}
+
+// wordpress.org: CSS animation names are global too. Give every @keyframes from the shared
+// bpl-tools stylesheets that has no prefix of ours (e.g. "open", "bPlLoadingSpin") the
+// alertboxblock- prefix, and rename the animation declarations that use it in the same file.
+const OWN_KEYFRAMES = /^(alertboxblock|abbPromo)/;
+class PrefixKeyframes {
+	apply(compiler) {
+		const { Compilation, sources } = compiler.webpack;
+		const postcss = require('postcss');
+		compiler.hooks.thisCompilation.tap('PrefixKeyframes', (compilation) => {
+			compilation.hooks.processAssets.tap({ name: 'PrefixKeyframes', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 3 }, (assets) => {
+				for (const name of Object.keys(assets)) {
+					if (!name.endsWith('.css')) {
+						continue;
+					}
+					const css = assets[name].source().toString();
+					if (!/@keyframes/.test(css)) {
+						continue;
+					}
+					const root = postcss.parse(css);
+					const renamed = new Map();
+					root.walkAtRules(/keyframes$/i, (at) => {
+						const old = at.params.trim();
+						if (!OWN_KEYFRAMES.test(old)) {
+							const next = `alertboxblock-${old}`;
+							renamed.set(old, next);
+							at.params = next;
+						}
+					});
+					root.walkDecls(/^(-webkit-)?animation(-name)?$/i, (decl) => {
+						decl.value = decl.value.split(',').map((part) => part.replace(/[A-Za-z_][\w-]*/g, (word) => renamed.get(word) || word)).join(',');
+					});
+					// No dead code: drop @keyframes no rule in this file uses any more (their rules were
+					// stripped above). No script sets an animation by name.
+					const used = new Set();
+					root.walkDecls(/^(-webkit-)?animation(-name)?$/i, (decl) => {
+						(decl.value.match(/[A-Za-z_][\w-]*/g) || []).forEach((word) => used.add(word));
+					});
+					let dropped = false;
+					root.walkAtRules(/keyframes$/i, (at) => {
+						if (!used.has(at.params.trim())) {
+							at.remove();
+							dropped = true;
+						}
+					});
+					if (!renamed.size && !dropped) {
+						continue;
+					}
+					compilation.updateAsset(name, new sources.RawSource(root.toString()));
+				}
+			});
+		});
+	}
+}
+
+// wordpress.org: class names need the plugin's own prefix. The shared bpl-tools components and
+// stylesheets use bPl… / bpl… class names (bPlDropdownPopover, bPlPanelBody, bPlIconLibrary…) that
+// every bPlugins plugin shares, so one plugin's stylesheet could restyle another's controls. After
+// the steps above, rename them in this plugin's built CSS and JS together, so markup and styles
+// still match: bPlDropdownPopover → abbUiDropdownPopover, --bpl-dashboard-* → --abbUi-dashboard-*.
+// bpl-tools itself is not changed. Untouched: the chunk files bpl-icons-*.js and plain text such as
+// "bPlugins" or "bpl-tools" (the names need a capital letter or "-"/"_" right after the prefix).
+// No saved post content uses these classes (the block is rendered by PHP; save() returns null).
+const SHARED_CLASS = /(^|[^A-Za-z0-9_$])(?:bPl(?=[A-Z_-])|bpl(?=[A-Z]))/g;
+const SHARED_VAR = /--bpl-/g;
+class RenameSharedClasses {
+	apply(compiler) {
+		const { Compilation, sources } = compiler.webpack;
+		compiler.hooks.thisCompilation.tap('RenameSharedClasses', (compilation) => {
+			compilation.hooks.processAssets.tap({ name: 'RenameSharedClasses', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 4 }, (assets) => {
+				for (const name of Object.keys(assets)) {
+					if (!/\.(css|js)$/.test(name)) {
+						continue;
+					}
+					const code = assets[name].source().toString();
+					const next = code.replace(SHARED_CLASS, '$1abbUi').replace(SHARED_VAR, '--abbUi-');
+					if (next !== code) {
+						compilation.updateAsset(name, new sources.RawSource(next));
 					}
 				}
 			});
@@ -187,6 +300,8 @@ module.exports = {
     new StripRemoteFontImports(),
     new StripSelectors(),
     new ScopeSharedCSS(),
+    new PrefixKeyframes(),
+    new RenameSharedClasses(),
     new GuardAssetPhp(),
   ],
   // Files imported from ../bpl-tools resolve their packages from this plugin's
@@ -213,6 +328,14 @@ module.exports = {
         include: PUBLIC_IMAGES,
         type: 'asset/resource',
         generator: { emit: false, filename: '../[path][name][ext]' },
+      },
+      // wordpress.org: no generic ids on the page. The Icon Library data gives every Bootstrap
+      // icon an id on its outer <svg>; drop it in this plugin's built copy
+      // (build-tools/strip-icon-ids-loader.js). bpl-tools is not changed.
+      {
+        test: /\.json$/,
+        include: path.resolve( __dirname, '../bpl-tools/Components/IconLibrary/icons' ),
+        use: path.resolve( __dirname, 'build-tools/strip-icon-ids-loader.js' ),
       },
       // wordpress.org: every translatable string needs this plugin's text domain.
       // bpl-tools calls __() without one; add it before Babel compiles the file

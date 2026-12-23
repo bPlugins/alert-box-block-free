@@ -16,19 +16,20 @@ export const dashboardInfo = (info) => {
     name: "Alert Box Block",
     displayName: "Alert Box Block - Display Custom Alerts and Messages",
     description:
-      "Create and display notices/alerts on the page using the Gutenberg block. it comes up with a few customizable options to design the alert box as you want. Improve the user experience of your website using this block plugin.",
+      __("Create and display notices/alerts on the page using the Gutenberg block. it comes up with a few customizable options to design the alert box as you want. Improve the user experience of your website using this block plugin.", "alert-box-block"),
     slug,
     version,
     // No isPremium flag: this is the free plugin, so the shared bpl-tools
     // dashboard shows its "Free Plan" badge and the pricing links (and the
     // build drops its premium branches, see build-tools/strip-premium-loader.js).
-    // No "Our Plugins" page: this plugin does not install or activate other plugins.
-    displayOurPlugins: false,
+    // "Our Plugins" link in the header and its tab (#/our-plugins). The page only links to
+    // WordPress's own install / Plugins screens; it never installs or activates anything.
+    displayOurPlugins: true,
     adminUrl,
     pluginUrl,
     googleFonts,
-    keywordsLabel: "Alert Types",
-    keywords: ["Success", "Info", "Warning", "Error", "Minimal", "Dismissible"],
+    keywordsLabel: __("Alert Types", "alert-box-block"),
+    keywords: [__("Success", "alert-box-block"), __("Info", "alert-box-block"), __("Warning", "alert-box-block"), __("Error", "alert-box-block"), __("Minimal", "alert-box-block"), __("Dismissible", "alert-box-block")],
     gettingStarted: {
       tabs: [
         {
@@ -83,8 +84,23 @@ export const dashboardInfo = (info) => {
       public_key: "pk_4a04945b98334b4c69835596d74fc",
     },
     changelogsLimit: 5,
-    changelogsReadMoreLabel: "View Full Changelog",
+    changelogsReadMoreLabel: __("View Full Changelog", "alert-box-block"),
     changelogs: [
+      {
+        version: "2.2.3 - 23 December 26",
+        type: "fix",
+        list: [
+          "Security: safer alert messages, icons, colour controls and sidebar icon preview",
+          "Improved: prefixed class names; the old alert class names stay, so custom CSS keeps working",
+          "Improved: leaner editor and dashboard code: no React Router, jQuery or wp-util",
+          "Improved: real block preview in the inserter; Bootstrap icons no longer print generic ids",
+          "Added: Our Plugins tab, opened from the header; each plugin links to WordPress’s own install screen",
+          "Removed: the crown icon on the Welcome page, and the bBlocks line in the sidebar",
+          "Changed: Documentation in the sidebar opens the plugin’s FAQ on WordPress.org",
+          "Fixed: empty \"align\" class, numeric font weight, and stacked Border radius inputs",
+          "Updated: Immer; built with bpl-tools v3.1.2",
+        ],
+      },
       {
         version: "2.2.2 - 13 December 26",
         type: "update",
@@ -196,7 +212,7 @@ export const dashboardInfo = (info) => {
       },
     ],
     startButton: {
-      label: "Start Now",
+      label: __("Start Now", "alert-box-block"),
       url: `${adminUrl}post-new.php?post_type=page&title=${encodeURIComponent('Alert Box Block')}&content=${encodeURIComponent('<!-- wp:abb/alert-box /-->')}&nonce=${encodeURIComponent(nonce)}`,
     },
   };
@@ -207,7 +223,7 @@ export const pricingInfo = {
   planId: 35743,
   licenses: [1, 3, null],
   button: {
-    label: "Buy Now ➜",
+    label: __("Buy Now ➜", "alert-box-block"),
   },
   featured: {
     selected: 3, // choose from licenses item
@@ -241,11 +257,11 @@ const proOnlyFeatures = [
 export const proProduct = {
   id: '21427',
   plans: [
-    { id: '35742', name: 'free', title: 'Free', features: freeFeatures.map((title) => ({ title })) },
+    { id: '35742', name: 'free', title: __("Free", "alert-box-block"), features: freeFeatures.map((title) => ({ title })) },
     {
       id: '35743',
       name: 'pro',
-      title: 'Pro',
+      title: __("Pro", "alert-box-block"),
       pricing: [
         { licenses: 1, lifetime: 29 },
         { licenses: 3, lifetime: 79 },

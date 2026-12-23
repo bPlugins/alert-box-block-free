@@ -1,6 +1,7 @@
 // Plugin-local sanitizers for the alert. They build on bpl-tools (left unchanged) but fit what the
 // Alert Box editor can produce.
 import { sanitizeURL, SVGSanitizer } from '../../../bpl-tools/utils/common';
+import { cssValue } from './cssSafe';
 
 // Formats the message RichText can add: bold, italic, link, inline code, strikethrough, highlight
 // and text colour (mark), subscript, superscript, keyboard, inline image, language (bdo), footnotes.
@@ -10,6 +11,41 @@ const ALLOWED_TAGS = ['b', 'strong', 'i', 'em', 'u', 'span', 'a', 'br', 'code', 
 const REMOVED_TAGS = ['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'template', 'noscript', 'form', 'input', 'textarea', 'select', 'option', 'button', 'svg', 'math', 'link', 'meta', 'base', 'title', 'head'];
 
 const ALLOWED_ATTRS = ['href', 'target', 'rel', 'class', 'style', 'src', 'alt', 'width', 'height', 'dir', 'lang', 'data-fn'];
+
+// Inline styles the message keeps: the ones the editor's formats write (text colour and highlight
+// write color/background-color, an inline image writes width) plus plain text styling. Everything
+// else is dropped: position, inset, z-index, transform, display, background-image and the like
+// could lay a link over the whole page or load an outside address.
+const ALLOWED_STYLES = [
+	'color', 'background-color',
+	'font-weight', 'font-style', 'font-size', 'font-family', 'font-variant',
+	'text-decoration-line', 'text-decoration-color', 'text-decoration-style', 'text-decoration-thickness',
+	'letter-spacing', 'line-height', 'vertical-align', 'white-space'
+];
+const IMG_STYLES = ['width', 'height', 'max-width'];
+
+// Rebuilds a style attribute from the allowed properties only. The browser parses it (shorthands
+// such as background: red or font: … are split into their parts), and every value must pass the
+// same check as the block's own CSS (no url(), no ; or braces).
+const cleanStyle = (node, tag) => {
+	const allowed = 'img' === tag ? [...ALLOWED_STYLES, ...IMG_STYLES] : ALLOWED_STYLES;
+	const kept = [];
+	for (let i = 0; i < node.style.length; i++) {
+		const prop = node.style[i];
+		if (!allowed.includes(prop)) {
+			continue;
+		}
+		const value = cssValue(node.style.getPropertyValue(prop));
+		if ('string' === typeof value && value && !/^(initial|inherit|unset|revert)$/i.test(value)) {
+			kept.push(`${prop}: ${value}`);
+		}
+	}
+	if (kept.length) {
+		node.setAttribute('style', kept.join('; '));
+	} else {
+		node.removeAttribute('style');
+	}
+};
 
 /**
  * Message HTML for dangerouslySetInnerHTML.
@@ -49,6 +85,11 @@ export const sanitizeMessage = (input) => {
 				return;
 			}
 
+			if ('style' === name) {
+				cleanStyle(node, tag);
+				return;
+			}
+
 			if ('href' === name || 'src' === name) {
 				const url = sanitizeURL(attr.value, 'src' === name ? ['http:', 'https:'] : undefined);
 				if (url) {
@@ -82,4 +123,48 @@ const iconSanitizer = new SVGSanitizer({
 	allowedTags: new SVGSanitizer().defaultOptions.allowedTags.filter((tag) => 'style' !== tag)
 });
 
-export const sanitizeIcon = (svg) => iconSanitizer.sanitize(svg);
+// Inline styles an icon keeps: paint only. The bpl-tools sanitizer keeps any style attribute and
+// any transform, so a saved icon could be laid over the whole page (position: fixed; inset: 0 …)
+// or scaled up with a transform on the outer <svg>, and overflow="visible" would let a huge shape
+// draw outside the icon box (the alert's stylesheets also clip it: overflow: hidden). The bundled icon sets use no style attribute and
+// no transform on the outer <svg>, so they look the same; the size comes from the alert's settings.
+const ICON_STYLES = [
+	'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap',
+	'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'color',
+	'stop-color', 'stop-opacity', 'clip-rule', 'vector-effect', 'shape-rendering', 'paint-order'
+];
+const cleanIcon = (svg) => {
+	if (!svg || 'string' !== typeof svg || 'undefined' === typeof DOMParser) {
+		return svg;
+	}
+	const doc = new DOMParser().parseFromString(`<!DOCTYPE html><body>${svg}</body>`, 'text/html');
+	doc.body.querySelectorAll('[style]').forEach((node) => {
+		const kept = node.getAttribute('style').split(';').map((decl) => {
+			const at = decl.indexOf(':');
+			if (at < 1) {
+				return null;
+			}
+			const prop = decl.slice(0, at).trim().toLowerCase();
+			const value = cssValue(decl.slice(at + 1).trim());
+			return ICON_STYLES.includes(prop) && 'string' === typeof value && value && !/^(initial|inherit|unset|revert)$/i.test(value) ? `${prop}: ${value}` : null;
+		}).filter(Boolean);
+		if (kept.length) {
+			node.setAttribute('style', kept.join('; '));
+		} else {
+			node.removeAttribute('style');
+		}
+	});
+	doc.body.querySelectorAll(':scope > svg').forEach((node) => node.removeAttribute('transform'));
+	doc.body.querySelectorAll('[overflow]').forEach((node) => node.removeAttribute('overflow'));
+	// Bootstrap Icons put a generic id on the outer <svg> (id='search', 'list' …). Two alerts with the
+	// same icon would repeat it, and it could clash with ids on the page; drop it unless the icon itself
+	// refers to it (url(#…) / href="#…"). Saved alerts are not changed, only what is printed.
+	doc.body.querySelectorAll(':scope > svg[id]').forEach((node) => {
+		if (!node.innerHTML.includes(`#${node.getAttribute('id')}`)) {
+			node.removeAttribute('id');
+		}
+	});
+	return doc.body.innerHTML;
+};
+
+export const sanitizeIcon = (svg) => cleanIcon(iconSanitizer.sanitize(svg));

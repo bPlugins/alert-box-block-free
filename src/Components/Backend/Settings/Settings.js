@@ -1,4 +1,5 @@
 import { __ } from "@wordpress/i18n";
+import { useMemo } from "react";
 import {
   AlignmentToolbar,
   BlockControls,
@@ -19,7 +20,6 @@ import {
   ColorsControl,
   Typography,
   HelpPanel,
-  BBlocksAds,
   IconLibrary,
 } from "../../Common/bpl";
 import ProCard from "../ProCard/ProCard";
@@ -38,6 +38,8 @@ import { types } from "../../../utils/options";
 import { typeValues } from "../../../utils/functions";
 import { themes, themeValuesList } from "../ThemeSwitcher/themes";
 import ThemeSwitcher from "../ThemeSwitcher/ThemeSwitcher";
+import { cssDeep } from "../../../utils/cssSafe";
+import { sanitizeIcon } from "../../../utils/sanitize";
 
 const Settings = ({ attributes, setAttributes }) => {
 
@@ -60,19 +62,28 @@ const Settings = ({ attributes, setAttributes }) => {
   // basic layout; say so, and let the user pick one of the themes below.
   const isUnknownType = !themeValuesList.includes(type);
 
+  // The colour controls paint the saved values as swatches (CSS backgrounds). A saved value
+  // such as url(https://…) would make the browser load that address as soon as the Style
+  // panel opens. Show them only after the same check the front end uses (cssSafe.js); a value
+  // that fails it never rendered anywhere, so nothing a user sees changes.
+  const safeColors = cssDeep(colors);
+  const safeBorder = cssDeep(border);
+  const safeShadow = cssDeep(shadow);
+
+  // The Icon Library preview prints the saved SVG into the admin page (outside the canvas
+  // iframe). Show it after the same clean-up the canvas and the front end use (no <style>),
+  // so a saved icon cannot restyle the editor screen. The saved attribute is not changed.
+  const safeIconSvg = useMemo(() => sanitizeIcon(icon?.svg || ""), [icon?.svg]);
+
   return (
     <>
       <InspectorControls>
         {/* Scope for the shared bpl-tools spacing classes (.mt10 …): the build prefixes them with
             .alertboxblock-ui so they never style other plugins (see ScopeSharedCSS in webpack.config.js). */}
         <div className="alertboxblock-ui">
-        <div className="bPlInspectorInfo">
-          <BBlocksAds />
-        </div>
-
         <HelpPanel
           slug="alert-box-block"
-          docsLink="https://bblockswp.com/docs/alert-block"
+          docsLink="https://wordpress.org/plugins/alert-box-block/#faq"
         />
 
         <PanelBody
@@ -117,7 +128,7 @@ const Settings = ({ attributes, setAttributes }) => {
           <IconLibrary
             className="mt20"
             label={__("Icon Library", "alert-box-block")}
-            value={icon.svg}
+            value={safeIconSvg}
             onChange={(val) => setAttributes({ icon: { svg: val } })}
           />
 
@@ -149,7 +160,7 @@ const Settings = ({ attributes, setAttributes }) => {
           />
 
           <ColorsControl
-            value={colors}
+            value={safeColors}
             onChange={(val) => setAttributes({ colors: val })}
             defaults={{ color: "#333", bg: "#fff" }}
           />
@@ -164,14 +175,14 @@ const Settings = ({ attributes, setAttributes }) => {
 
           <BorderControl
             label={__("Border:", "alert-box-block")}
-            value={border}
+            value={safeBorder}
             onChange={(val) => setAttributes({ border: val })}
             defaults={{ width: "2px", color: "#333", radius: "8px" }}
           />
 
           <ShadowControl
             label={__("Shadow:", "alert-box-block")}
-            value={shadow}
+            value={safeShadow}
             onChange={(val) => setAttributes({ shadow: val })}
           />
         </PanelBody>

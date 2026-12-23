@@ -1,4 +1,5 @@
-import { Overview, GettingStarted, Changelog, Info } from '../../../../bpl-tools/Admin/Welcome';
+import { GettingStarted, Changelog, Info } from '../../../../bpl-tools/Admin/Welcome';
+import Overview from './FreeOverview';
 // The page layout CSS (.heroRow two columns, .contentRow). Imported here on purpose: bpl-tools
 // marks its index.js files side-effect free, so importing only the named parts above
 // makes webpack skip Welcome/index.js and the style.scss it imports.

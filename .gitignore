@@ -1,4 +1,4 @@
-# Public repo of the FREE plugin: https://github.com/sojibislam9878/alert-box-block-free
+# Public repo of the FREE plugin: https://github.com/bPlugins/alert-box-block-free
 # Holds the human-readable source the readme links to. Never commit Pro code or secrets.
 
 # Dependencies and build output (rebuilt with `npm ci && npm run build`)

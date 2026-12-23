@@ -73,3 +73,11 @@
 		text-transform: none !important;
 	}
 }
+
+// Our Plugins tab: the "Active" badge sits in the card's top row instead of over it, so a long
+// plugin name ("Advance Custom HTML") wraps beside the badge instead of running under it.
+#abbDashboard .bPlDashboardOurPlugins .ourPlugCard .ourPlugActive {
+	position: static;
+	align-self: flex-start;
+	flex-shrink: 0;
+}

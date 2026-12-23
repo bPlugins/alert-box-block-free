@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Alert Box Block
  * Description: Provide contextual feedback messages with alert box block
- * Version: 2.2.2
+ * Version: 2.2.3
  * Author: bPlugins
  * Author URI: https://profiles.wordpress.org/bplugins/
  * License: GPLv2 or later
@@ -37,7 +37,7 @@ function alertboxblock_free_load() {
 		return;
 	}
 
-	define( 'ALERTBOXBLOCK_VERSION', '2.2.2' );
+	define( 'ALERTBOXBLOCK_VERSION', '2.2.3' );
 	define( 'ALERTBOXBLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
 	define( 'ALERTBOXBLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -61,119 +61,117 @@ function alertboxblock_free_load() {
 		return '' === $svg && ! empty( $icon['class'] );
 	}
 
-	if ( ! class_exists( 'AlertBoxBlock_Plugin' ) ) {
-		class AlertBoxBlock_Plugin {
-			public function __construct() {
-				add_action( 'init', [ $this, 'onInit' ] );
-				add_action( 'enqueue_block_assets', [ $this, 'enqueueBlockAssets' ] );
-				add_action( 'enqueue_block_editor_assets', [ $this, 'enqueueBlockEditorAssets' ] );
-				add_filter( 'default_title', [ $this, 'defaultTitle' ], 10, 2 );
-				add_filter( 'default_content', [ $this, 'defaultContent' ], 10, 2 );
-				add_filter( 'block_categories_all', [ $this, 'registerBlockCategory' ], 10, 2 );
-			}
+	class AlertBoxBlock_Plugin {
+		public function __construct() {
+			add_action( 'init', [ $this, 'onInit' ] );
+			add_action( 'enqueue_block_assets', [ $this, 'enqueueBlockAssets' ] );
+			add_action( 'enqueue_block_editor_assets', [ $this, 'enqueueBlockEditorAssets' ] );
+			add_filter( 'default_title', [ $this, 'defaultTitle' ], 10, 2 );
+			add_filter( 'default_content', [ $this, 'defaultContent' ], 10, 2 );
+			add_filter( 'block_categories_all', [ $this, 'registerBlockCategory' ], 10, 2 );
+		}
 
-			/**
-			 * Register the "Alert Box Blocks" category so the block groups under it
-			 * in the inserter (block.json `"category": "alert-box-blocks"`).
-			 */
-			function registerBlockCategory( $categories, $context ) {
-				foreach ( $categories as $cat ) {
-					if ( isset( $cat['slug'] ) && 'alert-box-blocks' === $cat['slug'] ) {
-						return $categories; // already registered
-					}
+		/**
+		 * Register the "Alert Box Blocks" category so the block groups under it
+		 * in the inserter (block.json `"category": "alert-box-blocks"`).
+		 */
+		function registerBlockCategory( $categories, $context ) {
+			foreach ( $categories as $cat ) {
+				if ( isset( $cat['slug'] ) && 'alert-box-blocks' === $cat['slug'] ) {
+					return $categories; // already registered
 				}
-				return array_merge(
+			}
+			return array_merge(
+				[
 					[
-						[
-							'slug'  => 'alert-box-blocks',
-							'title' => __( 'Alert Box Blocks', 'alert-box-block' ),
-							'icon'  => null,
-						],
+						'slug'  => 'alert-box-blocks',
+						'title' => __( 'Alert Box Blocks', 'alert-box-block' ),
+						'icon'  => null,
 					],
-					$categories
-				);
-			}
+				],
+				$categories
+			);
+		}
 
-			function defaultTitle( $title, $post ) {
-				if ( 'page' !== $post->post_type
-					|| ! isset( $_GET['nonce'] )
-					|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nonce'] ) ), 'alertboxblock_create_page' ) ) {
-					return $title;
-				}
-				if ( isset( $_GET['title'] ) ) {
-					return sanitize_text_field( wp_unslash( $_GET['title'] ) );
-				}
+		function defaultTitle( $title, $post ) {
+			if ( 'page' !== $post->post_type
+				|| ! isset( $_GET['nonce'] )
+				|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nonce'] ) ), 'alertboxblock_create_page' ) ) {
 				return $title;
 			}
+			if ( isset( $_GET['title'] ) ) {
+				return sanitize_text_field( wp_unslash( $_GET['title'] ) );
+			}
+			return $title;
+		}
 
-			function defaultContent( $content, $post ) {
-				if ( 'page' !== $post->post_type
-					|| ! isset( $_GET['nonce'] )
-					|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nonce'] ) ), 'alertboxblock_create_page' ) ) {
-					return $content;
-				}
-				if ( isset( $_GET['content'] ) ) {
-					// Block markup such as <!-- wp:abb/alert-box /-->: wp_kses_post() keeps HTML comments,
-					// so the block delimiters survive.
-					return wp_kses_post( wp_unslash( $_GET['content'] ) );
-				}
+		function defaultContent( $content, $post ) {
+			if ( 'page' !== $post->post_type
+				|| ! isset( $_GET['nonce'] )
+				|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nonce'] ) ), 'alertboxblock_create_page' ) ) {
 				return $content;
 			}
+			if ( isset( $_GET['content'] ) ) {
+				// Block markup such as <!-- wp:abb/alert-box /-->: wp_kses_post() keeps HTML comments,
+				// so the block delimiters survive.
+				return wp_kses_post( wp_unslash( $_GET['content'] ) );
+			}
+			return $content;
+		}
 
-			/**
-			 * Editor data for the block: where the bundled preview images live and
-			 * where the "See Pro" links point.
-			 */
-			function enqueueBlockEditorAssets() {
-				wp_add_inline_script(
-					'abb-alert-box-editor-script',
-					'window.alertboxblockEditor = ' . wp_json_encode( [
-						'googleFonts' => AlertBoxBlock_GoogleFonts::scriptData(),
+		/**
+		 * Editor data for the block: where the bundled preview images live and
+		 * where the "See Pro" links point.
+		 */
+		function enqueueBlockEditorAssets() {
+			wp_add_inline_script(
+				'abb-alert-box-editor-script',
+				'window.alertboxblockEditor = ' . wp_json_encode( [
+					'googleFonts' => AlertBoxBlock_GoogleFonts::scriptData(),
 					'pricingUrl'  => current_user_can( 'manage_options' ) ? alertboxblock_free_dashboard_url( 'pricing' ) : 'https://checkout.freemius.com/product/21427/plan/35743/?billing_cycle=lifetime',
-					] ) . ';',
-					'before'
-				);
+				] ) . ';',
+				'before'
+			);
+		}
+
+		function enqueueBlockAssets() {
+			global $post;
+			// $post is null in many contexts where this hook fires (archives, search,
+			// 404, REST, the site editor, widget areas), so bail out when unavailable.
+			// The front end is covered by render.php, which also sees alerts nested in other
+			// blocks or added by the [alert_box] shortcode. This covers the editor preview only.
+			if ( ! is_admin() || ! $post instanceof WP_Post ) {
+				return;
 			}
-
-			function enqueueBlockAssets() {
-				global $post;
-				// $post is null in many contexts where this hook fires (archives, search,
-				// 404, REST, the site editor, widget areas), so bail out when unavailable.
-				// The front end is covered by render.php, which also sees alerts nested in other
-				// blocks or added by the [alert_box] shortcode. This covers the editor preview only.
-				if ( ! is_admin() || ! $post instanceof WP_Post ) {
-					return;
-				}
-				if ( self::hasLegacyIcon( parse_blocks( $post->post_content ) ) ) {
-					wp_enqueue_style( 'alertboxblock-font-awesome' );
-				}
-			}
-
-			/**
-			 * Whether any Alert Box block in the list, at any depth, still uses a Font Awesome
-			 * icon class (alerts made before 1.1.4) instead of an inline SVG.
-			 */
-			private static function hasLegacyIcon( $blocks ) {
-				foreach ( $blocks as $block ) {
-					if ( 'abb/alert-box' === $block['blockName'] && alertboxblock_free_uses_legacy_icon( $block['attrs'] ) ) {
-						return true;
-					}
-					if ( ! empty( $block['innerBlocks'] ) && self::hasLegacyIcon( $block['innerBlocks'] ) ) {
-						return true;
-					}
-				}
-				return false;
-			}
-
-			function onInit() {
-				// Font Awesome is only for alerts made before 1.1.4, which store an icon class instead of an SVG.
-				wp_register_style( 'alertboxblock-font-awesome', ALERTBOXBLOCK_DIR_URL . 'public/css/font-awesome.min.css', [], '7.3.1' );
-
-				register_block_type( __DIR__ . '/build' );
+			if ( self::hasLegacyIcon( parse_blocks( $post->post_content ) ) ) {
+				wp_enqueue_style( 'alertboxblock-font-awesome' );
 			}
 		}
-		new AlertBoxBlock_Plugin();
+
+		/**
+		 * Whether any Alert Box block in the list, at any depth, still uses a Font Awesome
+		 * icon class (alerts made before 1.1.4) instead of an inline SVG.
+		 */
+		private static function hasLegacyIcon( $blocks ) {
+			foreach ( $blocks as $block ) {
+				if ( 'abb/alert-box' === $block['blockName'] && alertboxblock_free_uses_legacy_icon( $block['attrs'] ) ) {
+					return true;
+				}
+				if ( ! empty( $block['innerBlocks'] ) && self::hasLegacyIcon( $block['innerBlocks'] ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		function onInit() {
+			// Font Awesome is only for alerts made before 1.1.4, which store an icon class instead of an SVG.
+			wp_register_style( 'alertboxblock-font-awesome', ALERTBOXBLOCK_DIR_URL . 'public/css/font-awesome.min.css', [], '7.3.1' );
+
+			register_block_type( __DIR__ . '/build' );
+		}
 	}
+	new AlertBoxBlock_Plugin();
 
 	add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( $links ) {
 		if ( current_user_can( 'manage_options' ) ) {

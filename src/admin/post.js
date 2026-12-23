@@ -3,8 +3,8 @@ import { __ } from '@wordpress/i18n';
 import './post.scss';
 
 window.alertboxblockCopyShortcode = (id) => {
-	const input = document.querySelector(`#bPlAdminShortcode-${id} input`);
-	const tooltip = document.querySelector(`#bPlAdminShortcode-${id} .tooltip`);
+	const input = document.querySelector(`#alertboxblock-shortcode-${id} input`);
+	const tooltip = document.querySelector(`#alertboxblock-shortcode-${id} .alertboxblock-tooltip`);
 
 	if (!input || !tooltip) return;
 

@@ -11,5 +11,11 @@ if ( function_exists( 'alertboxblock_free_uses_legacy_icon' ) && alertboxblock_f
 	<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() is properly escaped ?>
 	<?php echo get_block_wrapper_attributes(); ?>
 	id='<?php echo esc_attr( $alertboxblock_id ); ?>'
-	data-attributes='<?php echo esc_attr( wp_json_encode( $attributes ) ); ?>'
+	<?php
+	// Encoded with double encoding on: entity text saved in an attribute (for example &quot; or
+	// &lt;img …&gt; typed as text) must reach the script as that same text. esc_attr() leaves
+	// existing entities alone, so the browser decoded them into real quotes and tags, which broke
+	// the JSON (the alert vanished) or turned text into markup. Real tags and quotes round-trip as before.
+	?>
+	data-attributes='<?php echo htmlspecialchars( wp_json_encode( $attributes ), ENT_QUOTES, 'UTF-8', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- htmlspecialchars() with ENT_QUOTES and double encoding is the attribute escape here, see above. ?>'
 ></div>

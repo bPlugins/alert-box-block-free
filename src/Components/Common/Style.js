@@ -19,8 +19,8 @@ const Style = ({ attributes, id }) => {
 	const isSVG = Boolean(icon?.svg);
 
 	const mainAlertSl = `#${id} .${prefix}`;
-	const alertSl = `${mainAlertSl} .alert`;
-	const iconSl = `${alertSl} .alertIcon`;
+	const alertSl = `${mainAlertSl} .alertboxblock-alert`;
+	const iconSl = `${alertSl} .alertboxblock-alert__icon`;
 
 	return (
     <style

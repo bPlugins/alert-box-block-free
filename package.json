@@ -1,6 +1,6 @@
 {
   "name": "alert-box-block",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "description": "Provide contextual feedback messages.",
   "author": "bPlugins",
   "license": "GPL-2.0-or-later",
@@ -29,9 +29,8 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "immer": "^11.2.14",
-    "react-hot-toast": "^2.6.1",
-    "react-router-dom": "^7.18.7"
+    "immer": "^11.2.26",
+    "react-hot-toast": "^2.6.1"
   },
   "devDependencies": {
     "@babel/core": "^7.28.5",

@@ -13,11 +13,11 @@ const ThemeSwitcher = ({ themes = [], value = "general", onChange = () => {} }) 
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
 
   return (
-    <div className="bpl_theme_picker" style={{ display: "flex" }}>
+    <div className="alertboxblock-theme-picker" style={{ display: "flex" }}>
       {themes.map((theme) => (
         <Button
           key={theme.value}
-          className={`bpl_theme_picker-btn ${value === theme.value ? "active" : ""}`}
+          className={`alertboxblock-theme-picker__btn ${value === theme.value ? "is-active" : ""}`}
           onClick={() => onChange(theme.value)}
         >
           <span>{theme.label}</span>
@@ -27,7 +27,7 @@ const ThemeSwitcher = ({ themes = [], value = "general", onChange = () => {} }) 
       <Button
         icon={<Dashicon icon="admin-appearance" />}
         variant="secondary"
-        className="theme-trigger"
+        className="alertboxblock-theme-trigger"
         onClick={() => setIsGalleryOpen(true)}
         style={{ marginLeft: "1em" }}
       >

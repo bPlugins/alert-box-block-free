@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, alert, alert box, alert box block, Gutenberg block
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 Requires PHP: 7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -144,16 +144,16 @@ You can post your questions on the [support forum here](https://wordpress.org/su
 
 To keep the download small, the plugin ships only the compiled JavaScript and CSS (the `build` folder). The full human-readable source code is public on GitHub:
 
-* **Plugin source:** https://github.com/sojibislam9878/alert-box-block-free (every release has a tag; this release is `v2.2.2`). It holds the PHP files, the `src` folder (block, editor and dashboard code and styles), `package.json`, `package-lock.json`, `webpack.config.js` and the build helpers in `bin` and `build-tools`.
-* **bpl-tools**, our shared open-source library for some editor controls and dashboard components: https://github.com/bPlugins/bpl-tools.git (this release was built from tag `v2.3.0`, commit ea94a1f9dfd0280557a178f4ee613d663de06062).
+* **Plugin source:** https://github.com/bPlugins/alert-box-block-free (every release has a tag; this release is `v2.2.3`). It holds the PHP files, the `src` folder (block, editor and dashboard code and styles), `package.json`, `package-lock.json`, `webpack.config.js` and the build helpers in `bin` and `build-tools`.
+* **bpl-tools**, our shared open-source library for some editor controls and dashboard components: https://github.com/bPlugins/bpl-tools.git (this release was built from tag `v3.1.2`, commit 5e007c556effbd06b347a8d557c5407b3c9d8524).
 
 = Build and install from source =
 
 You need Git, Node.js 18 or newer (with npm) and a WordPress site.
 
 1. Open your site's `wp-content/plugins` folder (or any working folder) and clone both repositories side by side. The plugin folder must be named `alert-box-block`:
-   `git clone --branch v2.2.2 https://github.com/sojibislam9878/alert-box-block-free.git alert-box-block`
-   `git clone --branch v2.3.0 https://github.com/bPlugins/bpl-tools.git`
+   `git clone --branch v2.2.3 https://github.com/bPlugins/alert-box-block-free.git alert-box-block`
+   `git clone --branch v3.1.2 https://github.com/bPlugins/bpl-tools.git`
 2. Install the packages and build:
    `cd alert-box-block`
    `npm ci`
@@ -168,9 +168,10 @@ To work on the code, run `npm run start` instead of `npm run build`: it rebuilds
 = Third-party libraries =
 
 * Font Awesome Free 7.3.1 (icon font, only for alerts made before 1.1.4; the default alert icons are Font Awesome Free 7.3.1 SVGs): icons CC BY 4.0, fonts SIL OFL 1.1, code MIT. https://fontawesome.com/license/free
-* Icon library: SVG icon data from Font Awesome Free (CC BY 4.0), Bootstrap Icons (MIT) and Lucide (ISC), as included in bpl-tools v2.3.0. No icon fonts or scripts from these sets are loaded.
-* React Router 7.18.7 (MIT), compiled into the dashboard script, and Immer 11.2.14 (MIT), compiled into the block editor script.
+* Icon library: SVG icon data, as included in bpl-tools v3.1.2: Font Awesome Free 6 (1,881 icons, CC BY 4.0), Bootstrap Icons 1.11 (2,050 icons, MIT) and a selection of 260 Lucide icons (ISC). Only the SVG markup is bundled; no icon fonts or scripts from these sets are loaded.
+* Immer 11.2.26 (MIT), compiled into the block editor script.
 * bpl-tools (GPL-2.0), see above.
+* Images in `public/images` (block and theme previews, the plugin icon and the how-to-use illustration) are our own work, released under the same licence as the plugin (GPLv2 or later).
 
 == External services ==
 
@@ -186,6 +187,9 @@ Terms of service: https://freemius.com/terms/ — Privacy policy: https://freemi
 
 == Upgrade Notice ==
 
+= 2.2.3 =
+Security fixes for alert messages, alert icons, the colour controls and the sidebar icon preview. Alerts look the same; the old CSS class names are kept next to the new prefixed ones.
+
 = 2.2.2 =
 Google fonts in alerts now load only when "Allow Google Fonts" is on (Alert Box → Help & Demos → Settings). It is turned on for you if an alert already uses a Google font. Formatted text in alert messages now shows on the live site.
 
@@ -200,6 +204,17 @@ Adds a shortcode generator, a block manager and five new Pro blocks. The dashboa
 
 
 == Changelog ==
+
+= 2.2.3 - 23 December 2026 =
+* Security: Safer alert messages, alert icons, colour controls and sidebar icon preview. Saved styles can no longer cover the page or load files from other sites.
+* Improved: Prefixed class names everywhere. The old alert class names stay, so custom CSS keeps working.
+* Improved: Leaner editor and dashboard code: no React Router, jQuery or wp-util, and unused styles are removed.
+* Improved: Real block preview in the inserter; Bootstrap icons no longer print generic ids.
+* Added: Our Plugins tab in Help & Demos, opened from the header; each plugin links to WordPress’s own install screen.
+* Removed: The crown icon on the Welcome page, and the bBlocks line in the block sidebar.
+* Changed: "Documentation" in the block sidebar opens the plugin's FAQ on WordPress.org.
+* Fixed: Empty "align" class, alerts with a numeric font weight not showing, and stacked Border radius inputs.
+* Updated: Immer; built with bpl-tools v3.1.2. Source code moved to https://github.com/bPlugins/alert-box-block-free.
 
 = 2.2.2 - 13 December 2026 =
 * Added: Settings tab under Alert Box → Help & Demos with an "Allow Google Fonts" switch. Google fonts chosen in an alert's Typography load only while it is on. New sites start with it off; sites that already have an alert with a Google font get it turned on once, so nothing changes for them.

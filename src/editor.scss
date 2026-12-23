@@ -1,0 +1,20 @@
+// Border > Radius row (four inputs + link button) in the Style tab. The border control uses these
+// classes but never loaded their styles; they only showed when another bPlugins plugin was active.
+@import '../../bpl-tools/Components/BoxControl/BoxControl.scss';
+
+// The block's own icon colour in the inserter, List View and slash menu. bpl-tools ships the same
+// rule for its shared class (svg.bPlBlockIcon), which every bPlugins plugin uses; that global rule
+// is dropped at build time (webpack.config.js) and this one only matches our icon.
+svg.alertboxblock-block-icon {
+	fill: #146ef5 !important;
+}
+
+.block-editor-autocompleters__block.is-selected svg.alertboxblock-block-icon,
+.block-editor-list-view-leaf.is-selected svg.alertboxblock-block-icon {
+	fill: #fff !important;
+}
+
+// The Icon Library preview in the block sidebar: a saved icon never draws outside its box.
+.alertboxblock-ui .panel-icon svg {
+	overflow: hidden;
+}

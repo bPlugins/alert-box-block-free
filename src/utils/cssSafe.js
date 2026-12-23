@@ -58,6 +58,11 @@ export const cssTypography = ( typography ) => {
 	if ( t.fontVariant && ! /^\d{3}i?$/.test( String( t.fontVariant ) ) ) {
 		t.fontVariant = 400;
 	}
+	// A weight saved as a number (700 instead of "700") made the shared font-link code call
+	// .includes() on a number, so the whole alert failed to render. The CSS is the same either way.
+	if ( 'number' === typeof t.fontVariant && 400 !== t.fontVariant ) {
+		t.fontVariant = String( t.fontVariant );
+	}
 	// Alerts saved before 1.1.4 store font sizes as plain numbers (25, not "25px"). The text CSS adds
 	// the unit itself, but the icon size (Style.js) prints the value as is, and "width: 25" is
 	// ignored, so the icon grew to fill the alert. Give every bare number a px unit.

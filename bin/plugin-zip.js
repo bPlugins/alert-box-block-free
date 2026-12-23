@@ -8,7 +8,7 @@
  * (wordpress.org Guideline 5: no locked or licence-gated code).
  * The human-readable source (src/, build-tools/, package.json, package-lock.json,
  * webpack.config.js) is NOT shipped, to keep the zip small: it is published in the
- * public repo https://github.com/sojibislam9878/alert-box-block-free, which the
+ * public repo https://github.com/bPlugins/alert-box-block-free, which the
  * readme's Source code section links, with a tag per release (wordpress.org
  * Guideline 4). Push the release tag before uploading the zip.
  * Excludes node_modules and other dev-only files.
