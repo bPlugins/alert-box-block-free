@@ -188,7 +188,7 @@ Terms of service: https://freemius.com/terms/ — Privacy policy: https://freemi
 == Upgrade Notice ==
 
 = 2.2.3 =
-Security fixes for alert messages, alert icons, the colour controls and the sidebar icon preview. Alerts look the same; the old CSS class names are kept next to the new prefixed ones. Google fonts in alerts now stay off until an administrator turns them on (Alert Box → Help & Demos → Settings). New shortcode name [alertboxblock id="123"]; [alert_box] keeps working.
+Security fixes for alert messages, icons and colour controls; alerts look the same. Google fonts now stay off until an administrator turns them on (Help & Demos → Settings). New shortcode [alertboxblock id="123"]; [alert_box] keeps working.
 
 = 2.2.2 =
 Google fonts in alerts now load only when "Allow Google Fonts" is on (Alert Box → Help & Demos → Settings). Formatted text in alert messages now shows on the live site.
