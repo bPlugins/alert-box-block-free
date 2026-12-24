@@ -11,6 +11,9 @@
  * apart from a real choice, so it is not read any more: the setting now has a new name, the old
  * option is deleted, and administrators of sites where it was on see one note saying the fonts
  * are off and where to turn them back on.
+ *
+ * Up to 2.2.1 there was no setting: Google fonts always loaded. Sites that update from those
+ * versions and have an alert with a Google font get the same note (see AlertBoxBlock_Upgrade).
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -30,6 +33,10 @@ class AlertBoxBlock_GoogleFonts {
 		// The note has done its job once an administrator saves the setting.
 		add_action( 'add_option_' . self::OPTION, [ __CLASS__, 'clearNotice' ] );
 		add_action( 'update_option_' . self::OPTION, [ __CLASS__, 'clearNotice' ] );
+		// Cached pages still carry the old value, so the change would not show until the cache expires.
+		// WordPress fires these only when the value really changes.
+		add_action( 'add_option_' . self::OPTION, [ 'AlertBoxBlock_Upgrade', 'purgePageCaches' ] );
+		add_action( 'update_option_' . self::OPTION, [ 'AlertBoxBlock_Upgrade', 'purgePageCaches' ] );
 	}
 
 	public static function enabled() {

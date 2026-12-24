@@ -188,7 +188,7 @@ Terms of service: https://freemius.com/terms/ — Privacy policy: https://freemi
 == Upgrade Notice ==
 
 = 2.2.3 =
-Security fixes for alert messages, icons and colour controls; alerts look the same. Google fonts now stay off until an administrator turns them on (Help & Demos → Settings). New shortcode [alertboxblock id="123"]; [alert_box] keeps working.
+Security fixes for alert messages, icons and colour controls; alerts look the same. Google fonts stay off until an administrator turns them on (Help & Demos → Settings). New shortcode [alertboxblock id="123"]; [alert_box] keeps working. If a CDN caches your pages, clear it once.
 
 = 2.2.2 =
 Google fonts in alerts now load only when "Allow Google Fonts" is on (Alert Box → Help & Demos → Settings). Formatted text in alert messages now shows on the live site.
@@ -215,7 +215,8 @@ Adds a shortcode generator, a block manager and five new Pro blocks. The dashboa
 * Added: `[alertboxblock id="123"]` shortcode; `[alert_box id="123"]` keeps working.
 * Removed: The crown icon on the Welcome page, and the bBlocks line in the block sidebar.
 * Changed: "Documentation" in the block sidebar opens the plugin's FAQ on WordPress.org.
-* Changed: Google fonts stay off until an administrator turns on "Allow Google Fonts"; sites where 2.2.2 turned it on see a note.
+* Changed: Google fonts stay off until an administrator turns on "Allow Google Fonts". Sites with an alert that uses a Google font, or where 2.2.2 turned it on, see a note.
+* Fixed: After updating from an older version, page caches (WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache and others) are cleared once, so cached pages show the alerts. They are also cleared when "Allow Google Fonts" is changed.
 * Fixed: Empty "align" class, alerts with a numeric font weight not showing, and stacked Border radius inputs.
 * Updated: Immer; built with bpl-tools v3.1.2. Source code moved to https://github.com/bPlugins/alert-box-block-free.
 

@@ -31,6 +31,7 @@ function alertboxblock_free_uninstall() {
 	delete_option( 'alertboxblock_allow_google_fonts' );
 	delete_option( 'alertboxblock_google_fonts_notice' );
 	delete_option( 'alertboxblock_google_fonts' ); // name used up to 2.2.2
+	delete_option( 'alertboxblock_version' );
 }
 
 function alertboxblock_free_load() {
@@ -190,10 +191,12 @@ function alertboxblock_free_load() {
 	require_once ALERTBOXBLOCK_DIR_PATH . 'includes/Enqueue.php';
 	require_once ALERTBOXBLOCK_DIR_PATH . 'includes/Menu.php';
 	require_once ALERTBOXBLOCK_DIR_PATH . 'includes/GoogleFonts.php';
+	require_once ALERTBOXBLOCK_DIR_PATH . 'includes/Upgrade.php';
 
 	new AlertBoxBlock_PostType();
 	new AlertBoxBlock_ShortCode();
 	new AlertBoxBlock_CustomColumn();
 	new AlertBoxBlock_Enqueue();
 	new AlertBoxBlock_GoogleFonts();
+	new AlertBoxBlock_Upgrade();
 }
