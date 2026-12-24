@@ -4,6 +4,10 @@ import { promoLinks } from '../promo/links';
 import { gutenbergIcon, customizeIcon, shortcodeIcon } from '../../utils/icons';
 import { images } from '../../utils/images';
 
+// The shortcode is shown as [alertboxblock id=N]; [alert_box id=N], its name up to 2.2.2, still works.
+// These texts are kept word for word so existing translations still apply; only the name shown is swapped.
+const newShortcode = (text) => String(text).split('[alert_box ').join('[alertboxblock ');
+
 const slug = 'alert-box-block';
 
 const allDemosUrl = promoLinks.demo;
@@ -49,7 +53,7 @@ export const dashboardInfo = (info) => {
           steps: [
             { num: 1, title: __("Create an Alert Box", "alert-box-block"), body: __("Go to <strong>Alert Box → Add New</strong> to build a reusable alert.", "alert-box-block"), link: { url: `${adminUrl}post-new.php?post_type=alert-box-block`, label: __("Add New", "alert-box-block") } },
             { num: 2, title: __("Configure & Publish", "alert-box-block"), body: __("Set your message, theme, and options, then <strong>Publish</strong>.", "alert-box-block") },
-            { num: 3, title: __("Copy the Shortcode", "alert-box-block"), body: __("Copy it from the bar above the block, or the <strong>Shortcode</strong> column in <strong>All Alert Boxes</strong> (e.g. <code>[alert_box id=\"123\"]</code>).", "alert-box-block"), link: { url: `${adminUrl}edit.php?post_type=alert-box-block`, label: __("All Alert Boxes", "alert-box-block") } },
+            { num: 3, title: __("Copy the Shortcode", "alert-box-block"), body: newShortcode(__("Copy it from the bar above the block, or the <strong>Shortcode</strong> column in <strong>All Alert Boxes</strong> (e.g. <code>[alert_box id=\"123\"]</code>).", "alert-box-block")), link: { url: `${adminUrl}edit.php?post_type=alert-box-block`, label: __("All Alert Boxes", "alert-box-block") } },
             { num: 4, title: __("Paste Anywhere", "alert-box-block"), body: __("Drop the shortcode into any post, page, widget, or page builder layout.", "alert-box-block") },
           ],
         },
@@ -91,12 +95,15 @@ export const dashboardInfo = (info) => {
         type: "fix",
         list: [
           "Security: safer alert messages, icons, colour controls and sidebar icon preview",
+          "Security: alerts read their settings only from what the plugin prints; icon comments can no longer hide code",
           "Improved: prefixed class names; the old alert class names stay, so custom CSS keeps working",
           "Improved: leaner editor and dashboard code: no React Router, jQuery or wp-util",
           "Improved: real block preview in the inserter; Bootstrap icons no longer print generic ids",
           "Added: Our Plugins tab, opened from the header; each plugin links to WordPress’s own install screen",
+          "Added: [alertboxblock id=\"123\"] shortcode; [alert_box] keeps working",
           "Removed: the crown icon on the Welcome page, and the bBlocks line in the sidebar",
           "Changed: Documentation in the sidebar opens the plugin’s FAQ on WordPress.org",
+          "Changed: Google fonts stay off until an administrator turns on Allow Google Fonts",
           "Fixed: empty \"align\" class, numeric font weight, and stacked Border radius inputs",
           "Updated: Immer; built with bpl-tools v3.1.2",
         ],
@@ -105,7 +112,7 @@ export const dashboardInfo = (info) => {
         version: "2.2.2 - 13 December 26",
         type: "update",
         list: [
-          "Added: Settings tab with an \"Allow Google Fonts\" switch. Google fonts load only when it is on; sites that already use a Google font in an alert have it turned on automatically, so nothing changes for them",
+          "Added: Settings tab with an \"Allow Google Fonts\" switch. Google fonts load only when it is on; it is off until an administrator turns it on",
           "Fixed: inline code, strikethrough, highlight, subscript, superscript, keyboard text and inline images in alert messages now show on the live site",
           "Fixed: editor and dashboard styles no longer affect other plugins or the editor layout",
           "Fixed: Reset on the padding control restores the same padding as a new alert",
@@ -243,7 +250,7 @@ const freeFeatures = [
   __('Alert Box block with 6 themes: General, Success, Info, Warning, Error and Minimal', 'alert-box-block'),
   __('Icon library, colors, typography, border and shadow settings', 'alert-box-block'),
   __('Dismissible alerts', 'alert-box-block'),
-  __('Shortcode generator: [alert_box id="123"]', 'alert-box-block'),
+  newShortcode(__('Shortcode generator: [alert_box id="123"]', 'alert-box-block')),
 ];
 const proOnlyFeatures = [
   __('11 more Alert Box themes: Alert, Error 2, Info URL, Info Bookmark, Info Basic, Admin Settings, Admin Info, Admin Permission, Admin Alert, File and Tip', 'alert-box-block'),

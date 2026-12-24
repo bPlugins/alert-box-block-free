@@ -25,7 +25,7 @@ Create and display notices/alerts on the page using the Gutenberg block. it come
 - **Standard Preset**: Some preset alerts/notices are ready to use without any modification.
 - **Icon Library**: Pick any icon for your alert from the built-in icon library.
 - **Dismissible Alerts**: Let visitors close an alert with one click.
-- **Shortcode Generator**: Build an alert once under **Alert Box → Add New** and place it anywhere with `[alert_box id="123"]` — posts, widgets, page builders or the classic editor.
+- **Shortcode Generator**: Build an alert once under **Alert Box → Add New** and place it anywhere with `[alertboxblock id="123"]` (the older `[alert_box id="123"]` keeps working) — posts, widgets, page builders or the classic editor.
 
 Everything in this plugin is free and fully functional — there are no locked settings, trials or licence keys.
 
@@ -114,7 +114,7 @@ Pro themes and Pro blocks are part of Alert Box Block Pro only. An alert saved w
 
 = Can I use an alert outside the block editor? =
 
-Yes. Create it under **Alert Box → Add New**, publish it, and paste its shortcode (for example `[alert_box id="123"]`) anywhere shortcodes work.
+Yes. Create it under **Alert Box → Add New**, publish it, and paste its shortcode (for example `[alertboxblock id="123"]`; older shortcodes such as `[alert_box id="123"]` keep working) anywhere shortcodes work.
 
 = Does it work with any WordPress theme? =
 
@@ -175,10 +175,10 @@ To work on the code, run `npm run start` instead of `npm run build`: it rebuilds
 
 == External services ==
 
-By default this plugin does not contact any external service, on the front end or in the admin area. The only exception is Google Fonts, controlled by the "Allow Google Fonts" setting (see below, including when it is turned on automatically). Apart from that, nothing is loaded from another site unless a user clicks a link.
+By default this plugin does not contact any external service, on the front end or in the admin area. The only exception is Google Fonts, controlled by the "Allow Google Fonts" setting (see below). Apart from that, nothing is loaded from another site unless a user clicks a link.
 
 **Google Fonts (fonts.googleapis.com, fonts.gstatic.com)**
-Off on new sites. It is used only while **Allow Google Fonts** is on (**Alert Box → Help & Demos → Settings**), and only for an alert whose **Typography** uses a Google font. That font is then loaded from Google by the visitor's browser (and by the block editor) wherever the alert is shown, so Google receives the visitor's IP address and browser details. With the default font nothing is loaded from Google. While the setting is off, nothing is loaded from Google either, and an alert set to a Google font uses that font only if it is already installed on the visitor's device (otherwise the font's style, for example sans-serif). The first time version 2.2.2 or later runs on a site where this setting has never been saved, it checks the site's alerts once: if an alert already uses a Google font (for example after updating from 2.2.1 or earlier, after deleting and reinstalling the plugin, after switching from Alert Box Block Pro, or after importing content), the setting is turned on so those alerts keep their look. Otherwise it stays off until an administrator turns it on. An administrator can turn it off at any time.
+Off until an administrator turns it on: the plugin never turns it on by itself. It is used only while **Allow Google Fonts** is on (**Alert Box → Help & Demos → Settings**), and only for an alert whose **Typography** uses a Google font. That font is then loaded from Google by the visitor's browser (and by the block editor) wherever the alert is shown, so Google receives the visitor's IP address and browser details. With the default font nothing is loaded from Google. While the setting is off, nothing is loaded from Google either, and an alert set to a Google font uses that font only if it is already installed on the visitor's device (otherwise the font's style, for example sans-serif). Version 2.2.2 could turn the setting on automatically when an alert already used a Google font; that saved value is no longer used, so after updating the setting is off until an administrator turns it on again (a note on the plugin's own screens says where). An administrator can turn it off at any time.
 Terms of service: https://developers.google.com/terms — Privacy policy: https://policies.google.com/privacy
 
 **Freemius checkout (checkout.freemius.com)**
@@ -188,10 +188,10 @@ Terms of service: https://freemius.com/terms/ — Privacy policy: https://freemi
 == Upgrade Notice ==
 
 = 2.2.3 =
-Security fixes for alert messages, alert icons, the colour controls and the sidebar icon preview. Alerts look the same; the old CSS class names are kept next to the new prefixed ones.
+Security fixes for alert messages, alert icons, the colour controls and the sidebar icon preview. Alerts look the same; the old CSS class names are kept next to the new prefixed ones. Google fonts in alerts now stay off until an administrator turns them on (Alert Box → Help & Demos → Settings). New shortcode name [alertboxblock id="123"]; [alert_box] keeps working.
 
 = 2.2.2 =
-Google fonts in alerts now load only when "Allow Google Fonts" is on (Alert Box → Help & Demos → Settings). It is turned on for you if an alert already uses a Google font. Formatted text in alert messages now shows on the live site.
+Google fonts in alerts now load only when "Allow Google Fonts" is on (Alert Box → Help & Demos → Settings). Formatted text in alert messages now shows on the live site.
 
 = 2.2.1 =
 The dashboard no longer contacts the bPlugins API or frames demo pages; the Our Plugins page and the Black Friday deal page and banner are removed. Security and compatibility fixes.
@@ -207,17 +207,20 @@ Adds a shortcode generator, a block manager and five new Pro blocks. The dashboa
 
 = 2.2.3 - 23 December 2026 =
 * Security: Safer alert messages, alert icons, colour controls and sidebar icon preview. Saved styles can no longer cover the page or load files from other sites.
+* Security: Alerts read their settings only from what the plugin prints, and comments in icons can no longer hide code.
 * Improved: Prefixed class names everywhere. The old alert class names stay, so custom CSS keeps working.
 * Improved: Leaner editor and dashboard code: no React Router, jQuery or wp-util, and unused styles are removed.
 * Improved: Real block preview in the inserter; Bootstrap icons no longer print generic ids.
 * Added: Our Plugins tab in Help & Demos, opened from the header; each plugin links to WordPress’s own install screen.
+* Added: `[alertboxblock id="123"]` shortcode; `[alert_box id="123"]` keeps working.
 * Removed: The crown icon on the Welcome page, and the bBlocks line in the block sidebar.
 * Changed: "Documentation" in the block sidebar opens the plugin's FAQ on WordPress.org.
+* Changed: Google fonts stay off until an administrator turns on "Allow Google Fonts"; sites where 2.2.2 turned it on see a note.
 * Fixed: Empty "align" class, alerts with a numeric font weight not showing, and stacked Border radius inputs.
 * Updated: Immer; built with bpl-tools v3.1.2. Source code moved to https://github.com/bPlugins/alert-box-block-free.
 
 = 2.2.2 - 13 December 2026 =
-* Added: Settings tab under Alert Box → Help & Demos with an "Allow Google Fonts" switch. Google fonts chosen in an alert's Typography load only while it is on. New sites start with it off; sites that already have an alert with a Google font get it turned on once, so nothing changes for them.
+* Added: Settings tab under Alert Box → Help & Demos with an "Allow Google Fonts" switch. Google fonts chosen in an alert's Typography load only while it is on. It is off until an administrator turns it on.
 * Fixed: Inline code, strikethrough, highlight, subscript, superscript, keyboard text and inline images in alert messages were removed on the live site (they showed only in the editor). They now show everywhere.
 * Fixed: The block's editor and dashboard styles no longer affect other plugins or the editor layout.
 * Fixed: Reset on the padding control restores the same padding as a new alert.

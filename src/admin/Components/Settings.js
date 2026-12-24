@@ -5,7 +5,7 @@ import apiFetch from '@wordpress/api-fetch';
 // Only the page styles of the shared Settings page; its uninstall "Danger Zone" is not used.
 import '../../../../bpl-tools/Admin/Settings/style.scss';
 
-const OPTION = 'alertboxblock_google_fonts';
+const OPTION = 'alertboxblock_allow_google_fonts';
 
 /**
  * Settings tab: "Allow Google Fonts". Saved through the core /wp/v2/settings endpoint,

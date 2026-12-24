@@ -1,6 +1,7 @@
 <?php
 /**
- * [alert_box id=N] shortcode — renders a saved Alert Box CPT entry anywhere.
+ * [alertboxblock id=N] shortcode — renders a saved Alert Box CPT entry anywhere.
+ * [alert_box id=N] does the same: it is the name used up to 2.2.2 and stays registered.
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -11,10 +12,13 @@ class AlertBoxBlock_ShortCode {
 	private static $rendering = [];
 
 	public function __construct() {
+		add_shortcode( 'alertboxblock', [ $this, 'render' ] );
+		// Kept: used in posts since 2.1.0, renaming would break them.
 		add_shortcode( 'alert_box', [ $this, 'render' ] );
 	}
 
 	public function render( $atts ) {
+		// The filter keeps its old name (shortcode_atts_alert_box) for both shortcodes, so existing filters still apply.
 		$atts = shortcode_atts( [ 'id' => 0 ], $atts, 'alert_box' );
 		$pid  = absint( $atts['id'] );
 		if ( ! $pid ) {

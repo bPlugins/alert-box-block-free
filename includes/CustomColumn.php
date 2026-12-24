@@ -24,7 +24,7 @@ class AlertBoxBlock_CustomColumn {
 			return;
 		}
 
-		$shortcode = sprintf( '[alert_box id=%d]', $post_id );
+		$shortcode = sprintf( '[alertboxblock id=%d]', $post_id );
 		printf(
 			'<div class="alertboxblock-shortcode" id="alertboxblock-shortcode-%1$s">
 				<input value="%2$s" onclick="alertboxblockCopyShortcode(\'%3$s\')" readonly>

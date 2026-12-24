@@ -24,11 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 // plugin's activation and switch off the "other version", which is Pro.
 add_action( 'plugins_loaded', 'alertboxblock_free_load', 0 );
 
-// Removes the plugin's only stored setting when the plugin is deleted.
+// Removes the plugin's stored settings when the plugin is deleted.
 register_uninstall_hook( __FILE__, 'alertboxblock_free_uninstall' );
 
 function alertboxblock_free_uninstall() {
-	delete_option( 'alertboxblock_google_fonts' );
+	delete_option( 'alertboxblock_allow_google_fonts' );
+	delete_option( 'alertboxblock_google_fonts_notice' );
+	delete_option( 'alertboxblock_google_fonts' ); // name used up to 2.2.2
 }
 
 function alertboxblock_free_load() {
@@ -139,7 +141,7 @@ function alertboxblock_free_load() {
 			// $post is null in many contexts where this hook fires (archives, search,
 			// 404, REST, the site editor, widget areas), so bail out when unavailable.
 			// The front end is covered by render.php, which also sees alerts nested in other
-			// blocks or added by the [alert_box] shortcode. This covers the editor preview only.
+			// blocks or added by the [alertboxblock] or [alert_box] shortcode. This covers the editor preview only.
 			if ( ! is_admin() || ! $post instanceof WP_Post ) {
 				return;
 			}
@@ -181,7 +183,7 @@ function alertboxblock_free_load() {
 	} );
 
 	// Shortcode generator: a CPT (starts with one Alert Box block) that outputs a
-	// reusable [alert_box id=N] shortcode.
+	// reusable [alertboxblock id=N] shortcode ([alert_box id=N] still works).
 	require_once ALERTBOXBLOCK_DIR_PATH . 'includes/PostType.php';
 	require_once ALERTBOXBLOCK_DIR_PATH . 'includes/ShortCode.php';
 	require_once ALERTBOXBLOCK_DIR_PATH . 'includes/CustomColumn.php';

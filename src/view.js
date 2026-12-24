@@ -11,20 +11,28 @@ import { setGoogleFonts } from '../../bpl-tools/utils/googleFonts';
 // goes to Google and the alert uses the theme font.
 setGoogleFonts( true === window.alertboxblockGoogleFonts?.enabled );
 
+// The id render.php gives every alert (wp_unique_id). It is printed into the alert's <style>, so any
+// other value is refused: CSS in an id would style the whole page.
+const ALERT_ID = /^abbAlertBox-\d+$/;
+
 document.addEventListener('DOMContentLoaded', () => {
 	const alertEls = document.querySelectorAll('.wp-block-abb-alert-box');
 	alertEls.forEach(alertEl => {
-		// Already rendered (the attribute is removed below) or broken markup: skip this alert
-		// instead of stopping, so one bad alert never hides the others.
-		const raw = alertEl.dataset.attributes;
-		if (!raw) return;
+		// Settings come only from the JSON script render.php prints inside the alert. A data-
+		// attribute can be typed by any user who may write posts (Custom HTML block); a <script>
+		// cannot, because WordPress strips it from their content. Already rendered (the script is
+		// removed below) or broken markup: skip this alert, so one bad alert never hides the others.
+		const settingsEl = alertEl.querySelector(':scope > script[type="application/json"]');
+		if (!settingsEl || !ALERT_ID.test(alertEl.id)) return;
 
 		let attributes;
 		try {
-			attributes = JSON.parse(raw);
+			attributes = JSON.parse(settingsEl.textContent);
 		} catch (e) {
 			return;
 		}
+		settingsEl.remove();
+		if (!attributes || 'object' !== typeof attributes) return;
 
 		createRoot(alertEl).render(
 			<>
@@ -32,7 +40,5 @@ document.addEventListener('DOMContentLoaded', () => {
 				<AlertBox attributes={attributes} alertEl={alertEl} />
 			</>,
 		);
-
-		alertEl?.removeAttribute('data-attributes');
 	});
 });

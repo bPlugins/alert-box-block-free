@@ -11,7 +11,7 @@ const SHORTCODE_POST_TYPE = 'alert-box-block';
  * Shortcode copy bar shown at the top of the block when it's being edited
  * inside the Alert Box shortcode-generator CPT. Mirrors the Video Player Block
  * experience: the user configures one alert box, then copies its
- * [alert_box id=N] shortcode to use anywhere.
+ * [alertboxblock id=N] shortcode to use anywhere ([alert_box id=N] still works).
  */
 const FrontShortCode = () => {
 	const inputRef = useRef(null);
@@ -31,7 +31,7 @@ const FrontShortCode = () => {
 
 	if (postType !== SHORTCODE_POST_TYPE || !postId) return null;
 
-	const shortCode = `[alert_box id=${postId}]`;
+	const shortCode = `[alertboxblock id=${postId}]`;
 
 	const handleCopy = () => {
 		const reset = () => {

@@ -133,11 +133,61 @@ const ICON_STYLES = [
 	'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'color',
 	'stop-color', 'stop-opacity', 'clip-rule', 'vector-effect', 'shape-rendering', 'paint-order'
 ];
+// The bpl-tools sanitizer reads the icon as XML and checks elements only, then the icon is printed
+// as HTML. Comments, CDATA sections and processing instructions are read differently by the two
+// parsers: "<!-->" or "<?x >" ends early in HTML, so text hidden in them (<img onerror=…>) became a
+// live element. They are removed here, on the XML side, before the icon is ever read as HTML (CDATA
+// text is kept as plain, escaped text). One exception: a comment with no < or > in it, such as the
+// licence line Font Awesome puts in its icons ("<!--! Font Awesome Free … License … -->", the
+// attribution its CC BY licence asks for). Without a < it cannot form an element however a parser
+// ends it, so it is kept and saved alerts print exactly as before.
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const stripMarkupNodes = (svg) => {
+	if (!svg || 'string' !== typeof svg || 'undefined' === typeof DOMParser) {
+		return svg;
+	}
+	const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+	if (!doc.documentElement || doc.getElementsByTagName('parsererror').length) {
+		return '';
+	}
+	// 4 = CDATA section, 7 = processing instruction, 8 = comment.
+	const walker = doc.createTreeWalker(doc, 0x8 | 0x40 | 0x80);
+	const found = [];
+	while (walker.nextNode()) {
+		const node = walker.currentNode;
+		if (8 === node.nodeType && /^[^<>]*$/.test(node.data)) {
+			continue;
+		}
+		found.push(node);
+	}
+	found.forEach((node) => (4 === node.nodeType ? node.replaceWith(doc.createTextNode(node.data)) : node.remove()));
+	return new XMLSerializer().serializeToString(doc.documentElement);
+};
+
 const cleanIcon = (svg) => {
 	if (!svg || 'string' !== typeof svg || 'undefined' === typeof DOMParser) {
 		return svg;
 	}
 	const doc = new DOMParser().parseFromString(`<!DOCTYPE html><body>${svg}</body>`, 'text/html');
+	// Second line of defence: once read as HTML, the icon may only hold SVG elements (no <img>,
+	// <iframe> … that a parser difference could create) and no event-handler attributes.
+	doc.body.querySelectorAll('*').forEach((node) => {
+		if (!node.isConnected) {
+			return;
+		}
+		if (SVG_NS !== node.namespaceURI) {
+			node.remove();
+			return;
+		}
+		[...node.attributes].forEach((attr) => {
+			if (/^on/i.test(attr.name)) {
+				node.removeAttribute(attr.name);
+			}
+		});
+	});
+	if (!doc.body.querySelector(':scope > svg')) {
+		return '';
+	}
 	doc.body.querySelectorAll('[style]').forEach((node) => {
 		const kept = node.getAttribute('style').split(';').map((decl) => {
 			const at = decl.indexOf(':');
@@ -167,4 +217,4 @@ const cleanIcon = (svg) => {
 	return doc.body.innerHTML;
 };
 
-export const sanitizeIcon = (svg) => cleanIcon(iconSanitizer.sanitize(svg));
+export const sanitizeIcon = (svg) => cleanIcon(stripMarkupNodes(iconSanitizer.sanitize(svg)));

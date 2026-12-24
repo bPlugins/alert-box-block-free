@@ -3,24 +3,33 @@
  * "Allow Google Fonts" setting.
  *
  * An alert whose Typography uses a Google font loads that font from fonts.googleapis.com,
- * only while this setting is on (Alert Box → Help & Demos → Settings). New sites start with
- * it off; only an administrator can turn it on.
+ * only while this setting is on (Alert Box → Help & Demos → Settings). It is off until an
+ * administrator turns it on: the plugin never turns it on by itself.
  *
- * Sites that already had alerts with a Google font before 2.2.2 keep their look: the first
- * time this version runs, it turns the setting on automatically, once, only if such an alert
- * exists (see migrate()). The readme's External services section says so.
- * An administrator can turn it off at any time.
+ * Up to 2.2.2 the setting was stored as "alertboxblock_google_fonts", and 2.2.2 could save
+ * it as on automatically (when an alert already used a Google font). That value cannot be told
+ * apart from a real choice, so it is not read any more: the setting now has a new name, the old
+ * option is deleted, and administrators of sites where it was on see one note saying the fonts
+ * are off and where to turn them back on.
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class AlertBoxBlock_GoogleFonts {
-	const OPTION = 'alertboxblock_google_fonts';
+	const OPTION        = 'alertboxblock_allow_google_fonts';
+	const LEGACY_OPTION = 'alertboxblock_google_fonts';
+	const NOTICE_OPTION = 'alertboxblock_google_fonts_notice';
+	const DISMISS       = 'alertboxblock_dismiss_google_fonts_notice';
 
 	public function __construct() {
 		add_action( 'init', [ $this, 'register' ] );
-		add_action( 'init', [ $this, 'migrate' ], 20 );
 		add_action( 'init', [ $this, 'passToViewScript' ], 30 );
+		add_action( 'admin_init', [ $this, 'retireLegacyOption' ] );
+		add_action( 'admin_notices', [ $this, 'notice' ] );
+		add_action( 'admin_post_' . self::DISMISS, [ $this, 'dismissNotice' ] );
+		// The note has done its job once an administrator saves the setting.
+		add_action( 'add_option_' . self::OPTION, [ __CLASS__, 'clearNotice' ] );
+		add_action( 'update_option_' . self::OPTION, [ __CLASS__, 'clearNotice' ] );
 	}
 
 	public static function enabled() {
@@ -49,63 +58,61 @@ class AlertBoxBlock_GoogleFonts {
 	}
 
 	/**
-	 * Runs once, when the option does not exist yet: on a new site, or the first time
-	 * 2.2.2+ runs on a site updated from an older version. Turns the setting on only when
-	 * an Alert Box already uses a Google font, so updating never changes how a site looks.
+	 * Deletes the option used up to 2.2.2. It never sets the new one. When the old one was on, the
+	 * administrators get a note (see notice()), because their Google fonts are now off.
 	 */
-	public function migrate() {
-		if ( null !== get_option( self::OPTION, null ) ) {
+	public function retireLegacyOption() {
+		$legacy = get_option( self::LEGACY_OPTION, null );
+		if ( null === $legacy ) {
 			return;
 		}
-		add_option( self::OPTION, self::siteUsesGoogleFont() ? '1' : '0' );
+		if ( rest_sanitize_boolean( $legacy ) && ! self::enabled() ) {
+			update_option( self::NOTICE_OPTION, 1, false );
+		}
+		delete_option( self::LEGACY_OPTION );
 	}
 
-	private static function siteUsesGoogleFont() {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time check, the result is stored in an option.
-		$contents = $wpdb->get_col( $wpdb->prepare(
-			"SELECT post_content FROM {$wpdb->posts} WHERE post_status NOT IN ( 'trash', 'auto-draft', 'inherit' ) AND post_content LIKE %s AND post_content LIKE %s LIMIT 500",
-			'%' . $wpdb->esc_like( 'wp:abb/alert-box' ) . '%',
-			'%' . $wpdb->esc_like( '"fontFamily"' ) . '%'
-		) );
-
-		// Block widgets are stored in an option, not in posts.
-		$widgets = get_option( 'widget_block', [] );
-		if ( is_array( $widgets ) ) {
-			foreach ( $widgets as $widget ) {
-				if ( is_array( $widget ) && ! empty( $widget['content'] ) && is_string( $widget['content'] ) ) {
-					$contents[] = $widget['content'];
-				}
-			}
-		}
-
-		foreach ( $contents as $content ) {
-			if ( false !== strpos( $content, 'wp:abb/alert-box' ) && self::blocksUseGoogleFont( parse_blocks( $content ) ) ) {
-				return true;
-			}
-		}
-		return false;
+	public static function clearNotice() {
+		delete_option( self::NOTICE_OPTION );
 	}
 
-	private static function blocksUseGoogleFont( $blocks ) {
-		foreach ( $blocks as $block ) {
-			if ( 'abb/alert-box' === $block['blockName'] && self::attrsUseGoogleFont( $block['attrs'] ) ) {
-				return true;
-			}
-			if ( ! empty( $block['innerBlocks'] ) && self::blocksUseGoogleFont( $block['innerBlocks'] ) ) {
-				return true;
-			}
+	// Only on Alert Box's own screens (alerts list, Help & Demos), for administrators.
+	private static function onOwnScreen() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ( method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) ) {
+			return false;
 		}
-		return false;
+		return AlertBoxBlock_PostType::POST_TYPE === $screen->post_type || false !== strpos( (string) $screen->id, AlertBoxBlock_Menu::PAGE_SLUG );
 	}
 
-	// Same test as bpl-tools getTypoCSS(): a family other than "Default", with "Load Google Font" on.
-	private static function attrsUseGoogleFont( $attrs ) {
-		$typo   = isset( $attrs['typography'] ) && is_array( $attrs['typography'] ) ? $attrs['typography'] : [];
-		$family = isset( $typo['fontFamily'] ) ? trim( (string) $typo['fontFamily'] ) : '';
-		$upload = ! isset( $typo['isUploadFont'] ) || false !== $typo['isUploadFont'];
-		return '' !== $family && 'Default' !== $family && $upload;
+	public function notice() {
+		if ( ! get_option( self::NOTICE_OPTION ) || ! current_user_can( 'manage_options' ) || ! self::onOwnScreen() ) {
+			return;
+		}
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::DISMISS ), self::DISMISS );
+		?>
+		<div class="notice notice-info">
+			<p>
+				<strong><?php esc_html_e( 'Alert Box: Google Fonts are off.', 'alert-box-block' ); ?></strong>
+				<?php esc_html_e( 'Alerts that use a Google font now show a font installed on the visitor\'s device instead, and nothing is loaded from Google. To load Google fonts again, turn on "Allow Google Fonts" in Help & Demos → Settings.', 'alert-box-block' ); ?>
+			</p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( alertboxblock_free_dashboard_url( 'settings' ) ); ?>"><?php esc_html_e( 'Open Settings', 'alert-box-block' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $dismiss ); ?>"><?php esc_html_e( 'Dismiss', 'alert-box-block' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	public function dismissNotice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'alert-box-block' ), 403 );
+		}
+		check_admin_referer( self::DISMISS );
+		self::clearNotice();
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : alertboxblock_free_dashboard_url() );
+		exit;
 	}
 
 	/**

@@ -5,7 +5,7 @@
  * A new post starts with one `abb/alert-box` block. The editor is not locked,
  * so other blocks can be added too (wordpress.org reviewers flag post types that
  * allow only the plugin's own block). Saving the post yields a reusable shortcode
- * ([alert_box id=N]) that renders its blocks anywhere — pages, widgets, classic
+ * ([alertboxblock id=N], or the older [alert_box id=N]) that renders its blocks anywhere — pages, widgets, classic
  * editor, page builders, etc.
  */
 
