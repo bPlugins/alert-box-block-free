@@ -8,7 +8,6 @@
  * gallery and the dashboard. Each is WebP at about twice the largest size it is
  * shown at.
  */
-// Also used by the freemius-lite opt-in screen (includes/fs-lite.php).
 import logo from '../../public/images/icon.webp';
 
 import adminalert from '../../public/images/themes/adminalert.webp';

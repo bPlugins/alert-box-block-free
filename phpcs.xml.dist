@@ -6,7 +6,6 @@
 	<file>index.php</file>
 	<file>includes</file>
 	<file>src/render.php</file>
-	<exclude-pattern>includes/fs-lite.php</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>

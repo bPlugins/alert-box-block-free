@@ -2,7 +2,7 @@
  * Build the wordpress.org plugin zip at manual-deployment/alert-box-block.zip.
  *
  * This is the FREE plugin: it ships the runtime build wrapped in a top-level
- * `alert-box-block/` folder (no vendor/: freemius-lite is paused). Alert Box Block
+ * `alert-box-block/` folder. Alert Box Block
  * Pro is a separate plugin (its own repo) and none of its code may ship here —
  * the "forbidden" check below refuses to zip if any of it slips back in
  * (wordpress.org Guideline 5: no locked or licence-gated code).
@@ -82,12 +82,6 @@ if ( ! fs.existsSync( path.join( ROOT, 'build', 'index.js' ) ) ) {
 	fail( 'build/ is missing — run `npm run build` first.' );
 }
 
-// Paused, kept in the repo for later: the freemius-lite SDK (opt-in usage data)
-// is not loaded since 2.2.0 and must not ship while paused. To turn it back on,
-// see RELEASE.md ("freemius-lite"): delete PAUSED and the two "paused" lines in
-// forbiddenPaths below, and load includes/fs-lite.php again in plugin.php.
-const PAUSED = [ 'vendor', 'includes/fs-lite.php' ];
-
 fs.rmSync( STAGE, { recursive: true, force: true } );
 fs.rmSync( ZIP, { force: true } );
 fs.mkdirSync( STAGE, { recursive: true } );
@@ -109,9 +103,6 @@ const copy = ( from, to, isRoot = false ) => {
 	}
 };
 copy( ROOT, STAGE, true );
-for ( const rel of PAUSED ) {
-	fs.rmSync( path.join( STAGE, rel ), { recursive: true, force: true } );
-}
 
 // Belt and braces: the secret key must never end up in the zip.
 const leaked = [];
@@ -139,8 +130,10 @@ const forbiddenPaths = [
 	/^vendor\/freemius(\/|$)/, // premium Freemius SDK (licence checks)
 	/^includes\/(LicenseActivation|fs|DisabledBlocks)\.php$/,
 	/^build\/blocks(\/|$)/, // Pro blocks
-	/^vendor\/freemius-lite(\/|$)/, // paused SDK (see PAUSED above)
-	/^includes\/fs-lite\.php$/, // paused SDK loader
+	// freemius-lite (opt-in usage data) was removed in 2.2.3. Adding it back is a
+	// decision of its own: see RELEASE.md ("freemius-lite"), then delete these two lines.
+	/^vendor\/freemius-lite(\/|$)/,
+	/^includes\/fs-lite\.php$/,
 ];
 const forbiddenCode = [
 	/alertboxblock_is_premium/,
@@ -160,10 +153,7 @@ const audit = ( dir ) => {
 			continue;
 		}
 		if ( entry.isDirectory() ) {
-			// The shared lite SDK has its own premium-check stubs; it is the SDK, not plugin code.
-			if ( 'vendor/freemius-lite' !== rel ) {
-				audit( p );
-			}
+			audit( p );
 		} else if ( /\.(php|js)$/.test( entry.name ) && ! /^build\/bpl-icons-/.test( rel ) ) {
 			const code = fs.readFileSync( p, 'utf8' );
 			// wordpress.org: every PHP file must stop when loaded outside WordPress.

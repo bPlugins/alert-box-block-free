@@ -44,9 +44,6 @@ function alertboxblock_free_load() {
 	define( 'ALERTBOXBLOCK_DIR_URL', plugin_dir_url( __FILE__ ) );
 	define( 'ALERTBOXBLOCK_DIR_PATH', plugin_dir_path( __FILE__ ) );
 
-	// The freemius-lite SDK (opt-in usage data) is paused since 2.2.0: it is not
-	// loaded and not shipped. To turn it back on, see RELEASE.md ("freemius-lite").
-
 	// Admin URL of the "Help & Demos" dashboard, optionally on a tab (welcome, pricing, ...).
 	// Named differently from Pro's alertboxblock_dashboard_url(): when Pro is activated
 	// while this plugin runs, both files load in that request and must not collide.
